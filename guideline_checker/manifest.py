@@ -37,9 +37,10 @@ def load_manifest(path: Path, owner: str = "chrysa") -> list[RepoTarget]:
     for entry in data["repos"]:
         if not isinstance(entry, dict) or entry.get("status") != "dev":
             continue
-        dist = entry.get("distribution") or {}
-        if not isinstance(dist, dict):
-            dist = {}
+        if "name" not in entry:
+            raise ValueError(f"Repo entry missing 'name' field: {entry!r}")
+        dist_raw = entry.get("distribution")
+        dist = dist_raw if isinstance(dist_raw, dict) else {}
         targets.append(
             RepoTarget(
                 name=str(entry["name"]),

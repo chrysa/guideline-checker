@@ -45,3 +45,15 @@ class TestLoadManifest:
     def test_missing_file_raises(self, tmp_path: Path) -> None:
         with pytest.raises(FileNotFoundError):
             load_manifest(tmp_path / "absent.yml")
+
+    def test_malformed_manifest_no_repos_raises(self, tmp_path: Path) -> None:
+        p = tmp_path / "repos.yml"
+        p.write_text("just_a_string: true\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="repos"):
+            load_manifest(p)
+
+    def test_dev_entry_missing_name_raises(self, tmp_path: Path) -> None:
+        p = tmp_path / "repos.yml"
+        p.write_text("repos:\n  - status: dev\n", encoding="utf-8")
+        with pytest.raises(ValueError, match="name"):
+            load_manifest(p)
