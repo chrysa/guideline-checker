@@ -348,7 +348,7 @@ class SynthesisHtmlReporter:
             warnings = entry.get("warnings", 0)
             total_errors += errors
             total_warnings += warnings
-            report_path: Path = entry.get("report_path", entry["path"] / "guideline-report.html")
+            report_path: Path = entry.get("report_path") or entry["path"] / "guideline-report.html"
 
             if errors:
                 repos_fail += 1
