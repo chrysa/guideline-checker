@@ -1,0 +1,67 @@
+app-template:
+  controllers:
+    main:
+      containers:
+        main:
+          env:
+            PORT: '8080'
+          image:
+            pullPolicy: Always
+            repository: ghcr.io/chrysa/guideline-checker
+            tag: latest
+          probes:
+            liveness:
+              custom: true
+              enabled: true
+              spec:
+                failureThreshold: 3
+                httpGet:
+                  path: /health
+                  port: 8080
+                initialDelaySeconds: 10
+                periodSeconds: 30
+            readiness:
+              custom: true
+              enabled: true
+              spec:
+                httpGet:
+                  path: /health
+                  port: 8080
+                initialDelaySeconds: 5
+                periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop:
+              - ALL
+            runAsNonRoot: true
+  ingress:
+    main:
+      annotations:
+        cert-manager.io/cluster-issuer: letsencrypt
+        gethomepage.dev/description: Repo guideline compliance API
+        gethomepage.dev/enabled: 'true'
+        gethomepage.dev/group: Apps
+        gethomepage.dev/icon: si-checkmarx
+        gethomepage.dev/name: Guideline Checker
+        traefik.ingress.kubernetes.io/router.entrypoints: websecure
+        traefik.ingress.kubernetes.io/router.middlewares: infra-tinyauth-auth@kubernetescrd,infra-security-headers@kubernetescrd
+      className: traefik
+      hosts:
+      - host: guideline-checker.ducal.me
+        paths:
+        - path: /
+          pathType: Prefix
+          service:
+            identifier: main
+            port: http
+      tls:
+      - hosts:
+        - guideline-checker.ducal.me
+        secretName: guideline-checker-tls
+  service:
+    main:
+      controller: main
+      ports:
+        http:
+          port: 8080
