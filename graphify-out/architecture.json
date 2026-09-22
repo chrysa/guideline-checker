@@ -29,7 +29,7 @@
       "id": "d_tests",
       "type": "external",
       "label": "tests",
-      "sublabel": "1592 nodes",
+      "sublabel": "1761 nodes",
       "pos": [
         40,
         60
@@ -43,7 +43,7 @@
       "id": "d_guideline_checker",
       "type": "backend",
       "label": "guideline_checker",
-      "sublabel": "1180 nodes",
+      "sublabel": "1321 nodes",
       "pos": [
         272,
         60
@@ -57,7 +57,7 @@
       "id": "d_claude",
       "type": "backend",
       "label": ".claude",
-      "sublabel": "425 nodes",
+      "sublabel": "521 nodes",
       "pos": [
         504,
         60
@@ -71,7 +71,7 @@
       "id": "d_root",
       "type": "backend",
       "label": "(root)",
-      "sublabel": "270 nodes",
+      "sublabel": "279 nodes",
       "pos": [
         40,
         210
@@ -159,14 +159,14 @@
       "title": "Auto-generated",
       "items": [
         "Derived from graphify graph.json",
-        "3679 nodes \u00b7 8366 edges"
+        "4094 nodes \u00b7 8843 edges"
       ]
     },
     {
       "dot": "amber",
       "title": "Top cross-module links",
       "items": [
-        "tests \u2194 guideline_checker (1380)",
+        "tests \u2194 guideline_checker (1398)",
         "guideline_checker \u2194 (root) (22)",
         "tests \u2194 scripts (19)",
         "scripts \u2194 (root) (1)"

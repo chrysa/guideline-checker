@@ -146,6 +146,13 @@ repos:
     - tree-sitter-javascript>=0.23
     pass_filenames: false
     always_run: true
+  - id: claude-config-drift
+    name: claude config drift (advisory)
+    language: system
+    entry: node .claude/hooks/claude-config-drift.cjs
+    always_run: true
+    pass_filenames: false
+    verbose: true
 - repo: https://github.com/chrysa/guideline-checker
   rev: v1.31.0-14
   hooks:
