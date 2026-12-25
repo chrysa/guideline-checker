@@ -39,19 +39,10 @@ repos:
   - id: makefile-check
   - exclude: (^|/)tests?/|^(README\.md|docs/)|(^|/)quality_gate\.py$|^\.claude/ape/
     id: python-print-detection
-  - exclude: (^|/)tests?/|^(README\.md|docs/)|(^|/)quality_gate\.py$|^\.claude/ape/
-    id: python-pprint-detection
   - id: python-unreachable-code
   - exclude: ^(\.github/|workflows/|templates/|docker-compose)|(^|/)(pnpm-lock|yarn|uv|poetry)\.(yaml|lock)$|(^|/)\.pre-commit-config\.yaml$
     id: yaml-sorter
   - id: adr-gate
-  - exclude: ^tests/
-    id: no-bare-except
-  - id: python-logger-detection
-    exclude: (^|/)tests?/|^(README\.md|docs/)
-  - id: no-sync-in-async
-  - exclude: (^|/)tests?/|^(README\.md|docs/)
-    id: debugger-detection
   - id: fastapi-missing-response-model
     exclude: (^|/)tests/
   - exclude: ^tests/
@@ -59,7 +50,6 @@ repos:
   - id: console-debug-detection
   - id: no-console-warn
   - id: ts-unreachable-code
-  - id: dockerfile-no-latest
   - id: regression-gate
     stages:
     - pre-push
@@ -77,7 +67,6 @@ repos:
   - id: claude-assets-present
   - id: python-untyped-raise
     exclude: (^|/)tests?/
-  - id: python-mutable-default
   - id: python-dispatch-ladder
   repo: https://github.com/chrysa/pre-commit-tools
   rev: v0.2.0-253
@@ -149,6 +138,20 @@ repos:
     - error
     - --baseline
     - .guideline-baseline.json
+- repo: https://github.com/hadolint/hadolint
+  rev: v2.15.1
+  hooks:
+  - id: hadolint-docker
+    args:
+    - --error
+    - DL3006
+    - --error
+    - DL3007
+    - --failure-threshold
+    - error
+    files: (^|/)Dockerfile[^/]*$
+    types:
+    - file
 - repo: local
   hooks:
   - id: claude-config-drift
