@@ -40,7 +40,7 @@ pipx install guideline-checker
 
 # Docker Hub — the CLI image (non-root); --user keeps the reports owned by you
 docker run --rm --user "$(id -u):$(id -g)" -v "$PWD:/repo" -w /repo \
-  docker.io/chrysa/guideline-checker check
+  docker.io/chrys4/guideline-checker check
 
 # git — a branch or tag not yet released
 pipx install 'git+https://github.com/chrysa/guideline-checker.git'
