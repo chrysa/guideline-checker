@@ -114,6 +114,9 @@ Check project compliance against GitHub Copilot instruction rules and generate H
       SKILL.md
     verification-loop/
       SKILL.md
+.codex/
+  rules/
+    prism-ai-lint.rules
 .dockerignore
 .editorconfig
 .env.example
@@ -175,6 +178,7 @@ CLAUDE.md
 CODEOWNERS
 CONTRIBUTING.md
 DECISIONS.md
+DESIGN.md
 Dockerfile
 GitVersion.yml
 LICENSE
