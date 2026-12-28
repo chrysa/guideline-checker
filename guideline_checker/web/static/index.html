@@ -22,8 +22,8 @@
   :root {
     --ground: #0f172a; --panel: #1e293b; --panel-2: #17212f; --edge: #33425c;
     --ink: #eaf1fa; --ink-dim: #a7b6cd; --ink-faint: #8496af;
-    --proven: #22c55e; --armed: #38bdf8; --dead: #fb5f8a; --advisory: #9aa8bf;
-    --warn: #e6a531; --accent: #22c55e;
+    --proven: #22c55e; --armed: #38bdf8; --dead: #ff7d9f; --advisory: #9aa8bf;
+    --warn: #e6a531; --accent: #22c55e; --grade-d: #ef8f4d;
     --mono: "Fira Code", ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
     --sans: "Fira Sans", "Inter var", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --radius: 10px; --radius-sm: 7px;
@@ -51,7 +51,7 @@
     --ground: #eef2f8; --panel: #ffffff; --panel-2: #f4f7fc; --edge: #b9c5da;
     --ink: #16233b; --ink-dim: #43536e; --ink-faint: #59677c;
     --proven: #0e753b; --armed: #026aa3; --dead: #be145f; --advisory: #59677c;
-    --warn: #8b5c17; --accent: #0e753b;
+    --warn: #8b5c17; --accent: #0e753b; --grade-d: #a84f12;
     --shadow: 0 1px 2px rgba(16,32,60,.06), 0 10px 26px -14px rgba(16,32,60,.22);
     --tint: 8%; --tint-strong: 16%;
   }
@@ -93,10 +93,10 @@
   .grade-hero { display: none; flex-direction: column; justify-content: center; align-items: center; min-width: 128px; padding: var(--sp-3) var(--sp-4); border: 1px solid var(--edge); border-radius: var(--radius); background: var(--panel); box-shadow: var(--shadow); }
   .grade-hero.show { display: flex; }
   .grade-hero .g { font-family: var(--mono); font-weight: 700; font-size: 2.6rem; line-height: 1; }
-  .grade-hero .score { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); margin-top: 0.35rem; font-variant-numeric: tabular-nums; }
-  .grade-hero .lbl { font-family: var(--mono); font-size: 0.58rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-top: 0.5rem; }
+  .grade-hero .score { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-dim); margin-top: 0.35rem; font-variant-numeric: tabular-nums; }
+  .grade-hero .lbl { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-faint); margin-top: 0.5rem; }
   .gA { color: var(--proven); } .gB { color: var(--armed); } .gC { color: var(--warn); }
-  .gD { color: #ef8f4d; } .gF { color: var(--dead); }
+  .gD { color: var(--grade-d); } .gF { color: var(--dead); }
 
   .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--sp-2); }
   @media (max-width: 560px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
@@ -105,7 +105,7 @@
   .tile[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
   .tile:active { transform: translateY(1px); }
   .tile .n { font-family: var(--mono); font-size: 1.7rem; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1; }
-  .tile .k { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); margin-top: 0.45rem; display: flex; align-items: center; gap: 0.3rem; }
+  .tile .k { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-dim); margin-top: 0.45rem; display: flex; align-items: center; gap: 0.3rem; }
   .tile .k::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: currentColor; }
   .tile.proven { color: var(--proven); } .tile.armed { color: var(--armed); }
   .tile.dead { color: var(--dead); } .tile.advisory { color: var(--advisory); }
@@ -114,56 +114,61 @@
   .bar { display: flex; height: 8px; border-radius: 4px; overflow: hidden; border: 1px solid var(--edge); margin: var(--sp-2) 0 0.6rem; }
   .bar i { display: block; }
   .bar .s-dead { background: var(--dead); } .bar .s-advisory { background: var(--advisory); } .bar .s-armed { background: var(--armed); } .bar .s-proven { background: var(--proven); }
-  .stamp { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); margin: 0 0 var(--sp-5); }
+  .stamp { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-dim); margin: 0 0 var(--sp-5); }
 
   h2 { font-family: var(--mono); font-size: 0.9rem; font-weight: 600; letter-spacing: 0.02em; margin: 0 0 0.7rem; color: var(--ink-dim); }
   .layout { display: grid; grid-template-columns: 1.5fr 1fr; gap: var(--sp-4); align-items: start; }
   @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
 
   /* ── Toolbar ── */
-  .toolbar { display: flex; gap: var(--sp-1); margin: 0 0 var(--sp-2); }
+  .layout > section { min-width: 0; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: var(--sp-1); margin: 0 0 var(--sp-2); }
   .toolbar[hidden] { display: none; }
-  .toolbar #q { flex: 1; width: auto; }
-  .toolbar .select { max-width: none; }
+  .toolbar #q { flex: 1 1 10rem; min-width: 0; width: auto; }
+  .toolbar .select { max-width: 100%; }
 
   /* ── Rows (rules / projects) ── */
   .rules { border: 1px solid var(--edge); border-radius: var(--radius); overflow: hidden; background: var(--panel); }
-  .rules .row { display: grid; grid-template-columns: auto 1fr auto; gap: 0.8rem; align-items: center; padding: 0.6rem 0.85rem; border-bottom: 1px solid color-mix(in srgb, var(--edge) 55%, transparent); cursor: pointer; color: inherit; text-decoration: none; }
+  .rules .row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 0.8rem; align-items: center; padding: 0.6rem 0.85rem; border-bottom: 1px solid color-mix(in srgb, var(--edge) 55%, transparent); cursor: pointer; color: inherit; text-decoration: none; }
+  .rules .rule, .rules .src { overflow-wrap: anywhere; }
   .rules .row:last-child { border-bottom: none; }
   .rules .row:hover, .rules .row:focus-visible { background: var(--panel-2); }
-  .chip { font-family: var(--mono); font-size: 0.6rem; letter-spacing: 0.07em; text-transform: uppercase; padding: 0.2rem 0.45rem; border-radius: 5px; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.28rem; }
+  .chip { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.07em; text-transform: uppercase; padding: 0.2rem 0.45rem; border-radius: 5px; white-space: nowrap; display: inline-flex; align-items: center; gap: 0.28rem; }
   .chip::before { content: ""; width: 6px; height: 6px; border-radius: 2px; background: currentColor; flex: none; }
   .chip.proven { color: var(--proven); background: color-mix(in srgb, var(--proven) var(--tint), transparent); }
   .chip.armed { color: var(--armed); background: color-mix(in srgb, var(--armed) var(--tint), transparent); }
   .chip.dead { color: var(--dead); background: color-mix(in srgb, var(--dead) var(--tint), transparent); }
   .chip.advisory { color: var(--advisory); background: color-mix(in srgb, var(--advisory) var(--tint), transparent); }
+  .rules .open { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; cursor: pointer; min-width: 0; }
+  .rules .open:hover .rule { text-decoration: underline; }
+  .rules div.row { cursor: default; }
   .rules .rule { font-size: 0.85rem; }
-  .rules .src { font-family: var(--mono); font-size: 0.64rem; color: var(--ink-faint); margin-top: 0.15rem; }
+  .rules .src { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-faint); margin-top: 0.15rem; }
   .rules .kind { color: var(--armed); }
-  .rules .fires { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
-  .rules .resolve { font-family: var(--mono); font-size: 0.62rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--armed); background: color-mix(in srgb, var(--armed) var(--tint), transparent); color: var(--armed); cursor: pointer; white-space: nowrap; }
+  .rules .fires { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-dim); font-variant-numeric: tabular-nums; }
+  .rules .resolve { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; padding: 0.3rem 0.6rem; border-radius: 6px; border: 1px solid var(--armed); background: color-mix(in srgb, var(--armed) var(--tint), transparent); color: var(--armed); cursor: pointer; white-space: nowrap; }
   .rules .resolve:hover:not(:disabled) { background: color-mix(in srgb, var(--armed) var(--tint-strong), transparent); }
   .rules .resolve:disabled { opacity: 0.6; cursor: default; }
 
   /* Row grade chip (all-projects view) */
-  .grade { font-family: var(--mono); font-weight: 700; font-size: 0.7rem; letter-spacing: 0.03em; padding: 0.16rem 0.5rem; border-radius: 6px; white-space: nowrap; }
+  .grade { font-family: var(--mono); font-weight: 700; font-size: 0.75rem; letter-spacing: 0.03em; padding: 0.16rem 0.5rem; border-radius: 6px; white-space: nowrap; }
   .grade.gA { background: color-mix(in srgb, var(--proven) var(--tint), transparent); }
   .grade.gB { background: color-mix(in srgb, var(--armed) var(--tint), transparent); }
   .grade.gC { background: color-mix(in srgb, var(--warn) var(--tint), transparent); }
-  .grade.gD { background: color-mix(in srgb, #ef8f4d var(--tint), transparent); }
+  .grade.gD { background: color-mix(in srgb, var(--grade-d) var(--tint), transparent); }
   .grade.gF { background: color-mix(in srgb, var(--dead) var(--tint), transparent); }
 
   /* ── States (loading / empty / error) ── */
   .state { padding: 1.6rem 1.4rem; color: var(--ink-dim); font-family: var(--mono); font-size: 0.8rem; text-align: center; }
-  .state .hint { color: var(--ink-faint); font-size: 0.72rem; margin-top: 0.4rem; }
+  .state .hint { color: var(--ink-faint); font-size: 0.75rem; margin-top: 0.4rem; }
   .state.error { color: var(--dead); }
   .spinner { display: inline-block; width: 14px; height: 14px; border: 2px solid color-mix(in srgb, var(--accent) 35%, transparent); border-top-color: var(--accent); border-radius: 50%; vertical-align: -2px; margin-right: 0.5rem; animation: spin 0.7s linear infinite; }
   @keyframes spin { to { transform: rotate(360deg); } }
 
   /* ── Workshop panel ── */
   .panel { background: var(--panel); border: 1px solid var(--edge); border-radius: var(--radius); padding: var(--sp-3) 1.1rem; position: sticky; top: 1rem; box-shadow: var(--shadow); }
-  .panel label { font-family: var(--mono); font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); display: block; margin-bottom: 0.4rem; }
-  textarea, input[type=text] { width: 100%; font-family: var(--mono); font-size: 0.82rem; background: var(--panel-2); border: 1px solid var(--edge); border-radius: var(--radius-sm); color: var(--ink); padding: 0.55rem 0.65rem; resize: vertical; }
+  .panel label { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-dim); display: block; margin-bottom: 0.4rem; }
+  textarea, input[type=text], input[type=password] { width: 100%; font-family: var(--mono); font-size: 0.82rem; background: var(--panel-2); border: 1px solid var(--edge); border-radius: var(--radius-sm); color: var(--ink); padding: 0.55rem 0.65rem; resize: vertical; }
   textarea::placeholder, input::placeholder { color: var(--ink-faint); }
   .field { margin-bottom: 0.8rem; }
   /* ── Folder browser dialog ── */
@@ -171,7 +176,9 @@
   .browser::backdrop { background: rgba(0,0,0,.5); }
   .browser-head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: var(--sp-3) 1.1rem; border-bottom: 1px solid var(--edge); }
   .browser-head h2 { font-size: 0.95rem; margin: 0; }
-  .browser-cwd { font-family: var(--mono); font-size: 0.72rem; color: var(--ink-dim); padding: 0.6rem 1.1rem 0; word-break: break-all; }
+  #auth-error:empty { display: none; }
+  #auth .btn { margin-top: 0.7rem; }
+  .browser-cwd { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-dim); padding: 0.6rem 1.1rem 0; word-break: break-all; }
   .browser-list { padding: 0.5rem 0.6rem; overflow-y: auto; max-height: 48vh; }
   .browser-list .entry { display: flex; align-items: center; gap: 0.55rem; width: 100%; text-align: left; font-family: var(--mono); font-size: 0.8rem; padding: 0.5rem 0.6rem; border: none; border-radius: var(--radius-sm); background: none; color: var(--ink); cursor: pointer; }
   .browser-list .entry:hover, .browser-list .entry:focus-visible { background: var(--panel-2); }
@@ -179,21 +186,21 @@
   .browser-list .entry.up { color: var(--ink-dim); }
   .browser-list .empty { padding: 0.8rem 0.6rem; font-size: 0.8rem; color: var(--ink-faint); }
   .browser-foot { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: var(--sp-3) 1.1rem; border-top: 1px solid var(--edge); }
-  .browser-hint { font-family: var(--mono); font-size: 0.68rem; color: var(--ink-dim); }
+  .browser-hint { font-family: var(--mono); font-size: 0.75rem; color: var(--ink-dim); }
   .browser-hint.ok { color: var(--proven); }
   .proof { margin-top: 0.9rem; font-size: 0.82rem; }
   .proof .head { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-dim); margin-bottom: 0.5rem; }
   .proof .head b { color: var(--ink); }
   .proof .src-tag { color: var(--accent); }
   .hits { max-height: 240px; overflow-y: auto; border: 1px solid var(--edge); border-radius: var(--radius-sm); }
-  .hit { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid color-mix(in srgb, var(--edge) 45%, transparent); font-family: var(--mono); font-size: 0.72rem; }
+  .hit { display: grid; grid-template-columns: auto 1fr; gap: 0.6rem; padding: 0.4rem 0.6rem; border-bottom: 1px solid color-mix(in srgb, var(--edge) 45%, transparent); font-family: var(--mono); font-size: 0.75rem; }
   .hit:last-child { border-bottom: none; }
   .hit .loc { color: var(--ink-faint); white-space: nowrap; }
   .hit .ex { color: var(--ink); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .note { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-dim); padding: 0.6rem 0.7rem; border: 1px dashed var(--edge); border-radius: var(--radius-sm); margin-top: 0.7rem; }
   .note.ok { color: var(--proven); border-color: color-mix(in srgb, var(--proven) 45%, var(--edge)); }
   .note.bad { color: var(--dead); border-color: color-mix(in srgb, var(--dead) 45%, var(--edge)); }
-  pre.diff { margin: 0.6rem 0 0; padding: 0.7rem; overflow-x: auto; font-family: var(--mono); font-size: 0.72rem; background: var(--panel-2); border: 1px solid var(--edge); border-radius: var(--radius-sm); white-space: pre; }
+  pre.diff { margin: 0.6rem 0 0; padding: 0.7rem; overflow-x: auto; font-family: var(--mono); font-size: 0.75rem; background: var(--panel-2); border: 1px solid var(--edge); border-radius: var(--radius-sm); white-space: pre; }
   pre.diff .add { color: var(--proven); } pre.diff .del { color: var(--dead); }
 
   /* ── Toast ── */
@@ -222,6 +229,7 @@
     </div>
   </header>
 
+  <main>
   <section class="summary" aria-labelledby="summary-h">
     <h2 id="summary-h" class="sr-only" data-i18n="summary_h">Compliance and rule health</h2>
     <div class="grade-hero" id="grade-hero" title="Compliance grade for the current view" aria-live="polite"></div>
@@ -230,7 +238,7 @@
   <div class="bar" id="bar" role="img" aria-label="Rule health distribution" data-i18n-attr="aria-label:bar_aria"></div>
   <p class="stamp" id="stamp" aria-live="polite" data-i18n="not_scanned">Not scanned yet.</p>
 
-  <main class="layout">
+  <div class="layout">
     <section aria-labelledby="rules-title">
       <h2 id="rules-title" data-i18n="rules">Rules</h2>
       <div class="toolbar" id="toolbar" hidden role="search">
@@ -256,6 +264,7 @@
         <div id="result" aria-live="polite"></div>
       </div>
     </section>
+  </div>
   </main>
 </div>
 <dialog class="browser" id="browser" aria-labelledby="browser-title">
@@ -264,11 +273,21 @@
     <button class="btn icon" value="cancel" aria-label="Close folder browser" data-i18n-attr="aria-label:browser_close">✕</button>
   </form>
   <p class="browser-cwd" id="browser-cwd" aria-live="polite"></p>
-  <div class="browser-list" id="browser-list" role="listbox" aria-label="Sub-folders" aria-busy="false" data-i18n-attr="aria-label:browser_subfolders"></div>
+  <div class="browser-list" id="browser-list" role="group" aria-label="Sub-folders" aria-busy="false" data-i18n-attr="aria-label:browser_subfolders"></div>
   <div class="browser-foot">
     <span class="browser-hint" id="browser-hint"></span>
     <button class="btn primary" id="browser-scan" type="button" data-i18n="browser_scan">Scan this folder</button>
   </div>
+</dialog>
+<dialog class="browser" id="auth" aria-labelledby="auth-title">
+  <form id="auth-form" class="panel" style="border:0">
+    <h2 id="auth-title" data-i18n="auth_title">API key required</h2>
+    <label for="auth-key" data-i18n="auth_prompt">Key for this dashboard</label>
+    <input id="auth-key" type="password" autocomplete="off" required aria-describedby="auth-error">
+    <p id="auth-error" class="note bad" role="alert"></p>
+    <button class="btn primary" id="auth-send" type="submit" data-i18n="auth_send">Continue</button>
+    <button class="btn" id="auth-cancel" type="button" data-i18n="auth_cancel">Cancel</button>
+  </form>
 </dialog>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -322,6 +341,11 @@ const fmtTime = (t) => (t ? t.slice(0, 19).replace("T", " ") : "");
 // product's own vocabulary and stay untranslated, as do source file names.
 const I18N = {
   en: {
+    projects: "Projects", from: "from", scan_timeout: "The scan is taking longer than 30 seconds. It may still be running.",
+    auth_title: "API key required", auth_send: "Continue", auth_cancel: "Cancel",
+    err_key: "This API key was refused.", err_readonly: "This dashboard is read-only: nothing was changed.",
+    err_refused: "Access refused.", err_server: "The server failed. Details are in its log.",
+    err_request: "The server refused this request.", err_offline: "The server does not answer.",
     skip: "Skip to results", brand_sub: "· workshop", aria_scan_controls: "Scan controls",
     project_label: "Project to scan", browse: "Browse…", browse_title: "Browse for any folder to scan",
     theme_toggle: "Toggle light or dark theme", lang_toggle: "Switch language (English / français)",
@@ -348,11 +372,11 @@ const I18N = {
     fleet: "Fleet", fleet_scanned_at: "Fleet scanned {t}", compliance: "compliance",
     all_projects: "◇ All projects ({n})", filter_projects_ph: "filter projects (name or grade)…",
     filter_rules_ph: "filter rules…", resolve: "Resolve", resolve_title: "Derive, prove and arm a detector",
-    resolving: "Resolving…", resolvable_count: "resolvable", auth_prompt: "API key required for this dashboard:",
+    resolving: "Resolving…", resolvable_count: "resolvable", auth_prompt: "Key for this dashboard",
     enter_rule_first: "Enter a rule first", replaying: "Replaying…", deriving_proving: "Deriving & proving a detector…",
     no_matches: "no matches", review_hits: "Review the hits for false positives before arming.",
     error_grade: "error", na: "n/a",
-    row_load_hint: "click to load into the workshop", open_project: "Open {name}, grade {grade}",
+    row_load_hint: "load into the workshop", open_project: "Open {name}, grade {grade}",
     no_proposal: "No proposal.", markdown_sourced: "Markdown-sourced rule",
     not_detectable: "the rule is not mechanically detectable",
     interpreting: "Interpreting…", interpret_reading: "Reading advisory prose and deriving detectors (LLM, bounded)…",
@@ -376,6 +400,11 @@ const I18N = {
     sort_pname: "name (A–Z)", sort_dead: "dead rules (most)", sort_proven: "proven rules (most)",
   },
   fr: {
+    projects: "Projets", from: "issu de", scan_timeout: "Le scan dure plus de 30 secondes. Il continue peut-être.",
+    auth_title: "Clé API requise", auth_send: "Continuer", auth_cancel: "Annuler",
+    err_key: "Cette clé API a été refusée.", err_readonly: "Ce tableau de bord est en lecture seule : rien n'a été modifié.",
+    err_refused: "Accès refusé.", err_server: "Le serveur a échoué. Le détail est dans son journal.",
+    err_request: "Le serveur a refusé cette demande.", err_offline: "Le serveur ne répond pas.",
     skip: "Aller aux résultats", brand_sub: "· atelier", aria_scan_controls: "Contrôles de scan",
     project_label: "Projet à scanner", browse: "Parcourir…", browse_title: "Parcourir un dossier à scanner",
     theme_toggle: "Basculer le thème clair ou sombre", lang_toggle: "Changer de langue (English / français)",
@@ -402,11 +431,11 @@ const I18N = {
     fleet: "Flotte", fleet_scanned_at: "Flotte scannée {t}", compliance: "conformité",
     all_projects: "◇ Tous les projets ({n})", filter_projects_ph: "filtrer les projets (nom ou note)…",
     filter_rules_ph: "filtrer les règles…", resolve: "Résoudre", resolve_title: "Dériver, prouver et armer un détecteur",
-    resolving: "Résolution…", resolvable_count: "résolvable(s)", auth_prompt: "Clé API requise pour ce tableau de bord :",
+    resolving: "Résolution…", resolvable_count: "résolvable(s)", auth_prompt: "Clé de ce tableau de bord",
     enter_rule_first: "Entrez d'abord une règle", replaying: "Rejeu…", deriving_proving: "Dérivation & preuve d'un détecteur…",
     no_matches: "aucune correspondance", review_hits: "Vérifiez les correspondances (faux positifs) avant d'armer.",
     error_grade: "erreur", na: "n/a",
-    row_load_hint: "cliquer pour charger dans l'atelier", open_project: "Ouvrir {name}, note {grade}",
+    row_load_hint: "charger dans l'atelier", open_project: "Ouvrir {name}, note {grade}",
     no_proposal: "Aucune proposition.", markdown_sourced: "Règle issue du markdown",
     not_detectable: "la règle n'est pas détectable mécaniquement",
     interpreting: "Interprétation…", interpret_reading: "Lecture de la prose indicative et dérivation de détecteurs (LLM, borné)…",
@@ -478,16 +507,61 @@ function authHeaders(extra) {
 }
 async function api(path, opts) {
   opts = opts || {};
-  let res = await fetch(path, Object.assign({}, opts, { headers: authHeaders(opts.headers) }));
-  if (res.status === 401) {
-    const key = prompt(t("auth_prompt"));
-    if (key) {
-      sessionStorage.setItem("gc-api-key", key);
-      res = await fetch(path, Object.assign({}, opts, { headers: authHeaders(opts.headers) }));
-    }
+  const call = () => fetch(path, Object.assign({}, opts, { headers: authHeaders(opts.headers) }))
+    .catch(() => { throw new Error(t("err_offline")); });
+  let res = await call();
+  if (await needsKey(res)) {
+    await askKey(async () => {
+      res = await call();
+      return !(await needsKey(res));
+    });
   }
-  if (!res.ok) throw new Error(`${path} → ${res.status}`);
+  if (!res.ok) throw new Error(await failure(path, res));
   return res.json();
+}
+// A missing or wrong key is a 403 in api_key mode; a 403 for another reason is final.
+async function needsKey(res) {
+  if (res.status === 401) return true;
+  if (res.status !== 403) return false;
+  return /api key/i.test(await res.clone().text());
+}
+// Say what happened in the reader's words; the technical part goes to the console.
+async function failure(path, res) {
+  const detail = await res.json().then((d) => (typeof d.detail === "string" ? d.detail : ""), () => "");
+  console.warn(`${path} → ${res.status}`, detail);
+  if (res.status === 401 || /api key/i.test(detail)) return t("err_key");
+  if (res.status === 403) return /read-only|readonly/i.test(detail) ? t("err_readonly") : t("err_refused");
+  if (res.status >= 500) return t("err_server");
+  return detail || t("err_request");
+}
+// One dialog for all pending requests: several calls can meet the 401 at once.
+let keyRequest = null;
+function askKey(accepted) {
+  keyRequest = (keyRequest || Promise.resolve(false)).then((done) => (done ? accepted() : openKeyDialog(accepted)));
+  const mine = keyRequest;
+  mine.finally(() => { if (keyRequest === mine) keyRequest = null; }).catch(() => {});
+  return mine;
+}
+function openKeyDialog(accepted) {
+  const dlg = $("auth"), input = $("auth-key"), error = $("auth-error"), back = document.activeElement;
+  input.value = ""; error.textContent = "";
+  return new Promise((resolve, reject) => {
+    let ok = false;
+    $("auth-form").onsubmit = async (e) => {
+      e.preventDefault();
+      if (!input.value) return;
+      sessionStorage.setItem("gc-api-key", input.value);
+      $("auth-send").disabled = true; error.textContent = "";
+      try {
+        ok = await accepted();
+        if (ok) dlg.close(); else { sessionStorage.removeItem("gc-api-key"); error.textContent = t("err_key"); input.select(); }
+      } catch (err) { dlg.close(); reject(err); }
+      finally { $("auth-send").disabled = false; }
+    };
+    $("auth-cancel").onclick = () => dlg.close();
+    dlg.onclose = () => { input.value = ""; if (back && back.focus) back.focus(); resolve(ok); };
+    dlg.showModal();
+  });
 }
 function toast(msg, isError) {
   const t = $("toast"); t.textContent = msg; t.classList.toggle("err", !!isError); t.classList.add("show");
@@ -580,7 +654,7 @@ async function _scan(payload, msg) {
     const prev = (await api("/api/rules-health").catch(() => ({}))).timestamp || null;
     const body = payload ? { headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) } : {};
     await api("/api/scan", Object.assign({ method: "POST" }, body));
-    await pollHealth(prev);
+    await pollHealth(prev, true);
   } catch (e) { showRowsError(e.message); toast(e.message, true); }
   finally { $("scan").disabled = false; $("scan").textContent = t("scan"); }
 }
@@ -684,18 +758,15 @@ function renderRules() {
   if (!health.length) { showEmpty(t("no_rules_found"), t("no_rules_hint")); return; }
   if (!rows.length) { showEmpty(t("no_rules_match")); return; }
   $("rules").innerHTML = rows.slice(0, 300).map((r) =>
-    `<div class="row" data-rule="${esc(r.rule)}" role="button" tabindex="0" aria-label="${esc(r.state)}: ${esc(r.rule)} — ${esc(t("row_load_hint"))}">
+    `<div class="row">
        <span class="chip ${esc(r.state)}">${esc(r.state)}</span>
-       <div><div class="rule">${esc(r.rule)}</div><div class="src">${esc(r.instruction)}${r.kind && r.kind !== "advisory" ? ` · <span class="kind">${esc(r.kind)}</span>` : ""}${r.provenance ? ` · from “${esc(r.provenance)}”` : ""}</div></div>
-       ${r.resolvable ? `<button class="resolve" data-rule="${esc(r.rule)}" title="${esc(t("resolve_title"))}">${esc(t("resolve"))}</button>` : `<span class="fires">${r.fire_count ? "×" + r.fire_count : ""}</span>`}
+       <button class="open" type="button" data-rule="${esc(r.rule)}" title="${esc(t("row_load_hint"))}"><span class="rule" style="display:block">${esc(r.rule)}</span><span class="src" style="display:block">${esc(r.instruction)}${r.kind && r.kind !== "advisory" ? ` · <span class="kind">${esc(r.kind)}</span>` : ""}${r.provenance ? ` · ${esc(t("from"))} “${esc(r.provenance)}”` : ""}</span></button>
+       ${r.resolvable ? `<button class="resolve" type="button" data-rule="${esc(r.rule)}" title="${esc(t("resolve_title"))}">${esc(t("resolve"))}</button>` : `<span class="fires">${r.fire_count ? "×" + r.fire_count : ""}</span>`}
      </div>`).join("");
-  document.querySelectorAll("#rules .row").forEach((el) => {
-    const open = () => { $("rule").value = el.dataset.rule; $("rule").focus(); };
-    el.addEventListener("click", open);
-    el.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-  });
+  document.querySelectorAll("#rules .open").forEach((el) =>
+    el.addEventListener("click", () => { $("rule").value = el.dataset.rule; $("rule").focus(); }));
   document.querySelectorAll("#rules .resolve").forEach((btn) =>
-    btn.addEventListener("click", (e) => { e.stopPropagation(); resolveRule(btn.dataset.rule, btn); }));
+    btn.addEventListener("click", () => resolveRule(btn.dataset.rule, btn)));
 }
 
 // ── All-projects (fleet) view ────────────────────────────────────────────────
@@ -714,7 +785,7 @@ function renderAllRows() {
   let projects = allProjects.slice();
   if (term) projects = projects.filter((p) => (p.name || "").toLowerCase().includes(term) || ((p.compliance || {}).grade || "").toLowerCase() === term);
   projects.sort(SORTS.all[sortKey.all].cmp);
-  $("rules-title").textContent = `Projects (${projects.length}${projects.length !== allProjects.length ? "/" + allProjects.length : ""})`;
+  $("rules-title").textContent = `${t("projects")} (${projects.length}${projects.length !== allProjects.length ? "/" + allProjects.length : ""})`;
   if (!projects.length) { showEmpty(t("no_projects_match")); return; }
   $("rules").innerHTML = projects.map((p) => {
     if (p.error) return `<div class="row"><span class="chip dead">${esc(t("error_grade"))}</span><div><div class="rule">${esc(p.name)}</div><div class="src">${esc(p.error)}</div></div></div>`;
@@ -722,7 +793,7 @@ function renderAllRows() {
     const g = p.compliance || {};
     const gradeChip = g.grade && g.grade !== "n/a" ? `<span class="grade g${g.grade}">${g.grade}${g.score != null ? " · " + g.score : ""}</span>` : `<span class="chip advisory">${esc(t("na"))}</span>`;
     const badges = STATES.filter((k) => s[k]).map((k) => `<span class="chip ${k}">${k} ${s[k]}</span>`).join(" ");
-    return `<a class="row" href="#p=${encodeURIComponent(p.name)}" aria-label="${esc(t("open_project", { name: p.name, grade: (g.grade || t("na")) }))}">${gradeChip}<div><div class="rule">${esc(p.name)}</div><div class="src">${badges}${p.resolvable ? ` · <b>${p.resolvable}</b> resolvable` : ""}</div></div><span class="fires" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>`;
+    return `<a class="row" href="#p=${encodeURIComponent(p.name)}" aria-label="${esc(t("open_project", { name: p.name, grade: (g.grade || t("na")) }))}">${gradeChip}<div><div class="rule">${esc(p.name)}</div><div class="src">${badges}${p.resolvable ? ` · <b>${p.resolvable}</b> ${esc(t("resolvable_count"))}` : ""}</div></div><span class="fires" aria-hidden="true"><svg viewBox="0 0 16 16" width="12" height="12" focusable="false"><path d="M6 3l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span></a>`;
   }).join("");
   // The row is a real link, so keyboard activation, middle-click and cmd-click come
   // from the browser and the existing hashchange handler routes it. One case a link
@@ -747,12 +818,13 @@ async function loadProjects() {
   } catch { $("project").style.display = "none"; }
 }
 
-async function pollHealth(prev) {
+async function pollHealth(prev, scanning = false) {
   for (let i = 0; i < 60; i++) {
     const d = await api("/api/rules-health");
-    if (d.timestamp && d.timestamp !== (prev ?? null) && d.total_rules > 0) { render(d); return; }
+    if (d.timestamp && d.timestamp !== (prev ?? null)) { render(d); return; }
     await new Promise((r) => setTimeout(r, 500));
   }
+  if (scanning) showRowsError(t("scan_timeout")); else showEmpty(t("not_scanned"), t("rules_hint_load"));
 }
 
 // ── Verbose one-click resolution: narrate derive → prove → arm ───────────────

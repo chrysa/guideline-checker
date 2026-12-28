@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 from guideline_checker.core.detection import RuleResult, Violation
@@ -255,3 +256,23 @@ def test_html_reporter_linter_violation_outside_root(tmp_path: Path) -> None:
     )
     content = output.read_text(encoding="utf-8")
     assert "ext.py" in content
+
+
+def test_navigation_uses_links_that_reach_existing_sections(tmp_path: Path) -> None:
+    instruction = _make_instruction(tmp_path)
+    violation = Violation(
+        file=tmp_path / "src" / "app.py",
+        line_number=5,
+        line_content='    print("hello")',
+        rule="No print() calls",
+        severity="warning",
+    )
+    result = RuleResult(instruction=instruction, violations=[violation], files_checked=1)
+    output = tmp_path / "report.html"
+    HtmlReporter().write(results=[result], output_path=output, root=tmp_path)
+    content = output.read_text(encoding="utf-8")
+
+    targets = re.findall(r'<a class="nav-item[^>]*href="#([^"]+)"', content)
+
+    assert len(targets) == 3
+    assert all(f'id="{target}"' in content for target in targets)
