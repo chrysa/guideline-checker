@@ -34,8 +34,8 @@ _HTML_TEMPLATE = """\
 <style>
 :root {{
   --clr-bg: #f8f9fa; --clr-surface: #fff; --clr-border: #dee2e6;
-  --clr-muted: #6c757d; --clr-dark: #343a40; --clr-text: #212529;
-  --clr-ok: #198754; --clr-err: #dc3545; --clr-warn: #fd7e14; --clr-info: #0d6efd;
+  --clr-muted: #565e64; --clr-dark: #343a40; --clr-text: #212529;
+  --clr-ok: #198754; --clr-err: #dc3545; --clr-warn: #b34700; --clr-info: #0a58ca;
   --nav-width: 280px;
 }}
 *, *::before, *::after {{ box-sizing: border-box; }}
@@ -64,14 +64,16 @@ nav#sidebar {{
   overflow-y: auto; padding: .5rem 0; flex-shrink: 0;
   transition: margin-left .2s ease;
 }}
-nav#sidebar.hidden {{ margin-left: calc(-1 * var(--nav-width)); }}
+nav#sidebar.toggled {{ margin-left: calc(-1 * var(--nav-width)); visibility: hidden; }}
 .nav-section {{ padding: .25rem 0; }}
 .nav-section-header {{ display: flex; align-items: center; gap: .4rem;
   padding: .35rem .75rem; font-size: .78rem; font-weight: 600;
   color: var(--clr-muted); text-transform: uppercase; letter-spacing: .05em; }}
 .nav-item {{ display: flex; align-items: center; gap: .4rem;
   padding: .3rem .75rem .3rem 1rem; font-size: .8rem; cursor: pointer;
-  border-left: 3px solid transparent; transition: background .15s; }}
+  color: inherit; border-left: 3px solid transparent; transition: background .15s; }}
+.nav-item:hover {{ text-decoration: none; }}
+.nav-item:focus-visible {{ outline: 2px solid var(--clr-info); outline-offset: -2px; }}
 .nav-item:hover {{ background: #f0f4ff; }}
 .nav-item.active {{ background: #e8f0fe; border-left-color: var(--clr-info); }}
 .nav-item.err {{ border-left-color: var(--clr-err); }}
@@ -82,6 +84,7 @@ nav#sidebar.hidden {{ margin-left: calc(-1 * var(--nav-width)); }}
   background: #e9ecef; color: var(--clr-muted); flex-shrink: 0; }}
 .nav-item.err .nav-count {{ background: #f8d7da; color: #842029; }}
 .nav-item.warn .nav-count {{ background: #fff3cd; color: #664d03; }}
+html {{ scroll-behavior: smooth; scroll-padding-top: 60px; }}
 .nav-sub {{ padding-left: 1rem; }}
 .nav-sub .nav-item {{ font-size: .75rem; padding-left: 1.25rem; }}
 
@@ -176,6 +179,20 @@ td.line-no {{ width: 50px; text-align: right; color: var(--clr-muted);
 .linter-unavailable {{ padding: .9rem 1rem; color: var(--clr-muted); font-size: .875rem; font-style: italic; }}
 .linter-ok {{ padding: .9rem 1rem; color: var(--clr-ok); font-size: .875rem; }}
 
+/* ── Small screens: the menu opens on demand, tables scroll in place ── */
+@media (max-width: 720px) {{
+  header {{ flex-wrap: wrap; position: static; }}
+  header p {{ white-space: normal; overflow-wrap: anywhere; }}
+  .layout {{ flex-direction: column; }}
+  nav#sidebar {{ display: none; position: static; width: 100%; height: auto; max-height: 50vh;
+    border-right: 0; border-bottom: 1px solid var(--clr-border); }}
+  nav#sidebar.toggled {{ display: block; margin-left: 0; visibility: visible; }}
+  main {{ padding: 1rem .75rem; }}
+  .section, .linter-section, .audit-table-wrap {{ overflow-x: auto; }}
+  .section-header {{ flex-wrap: wrap; }}
+}}
+@media (prefers-reduced-motion: reduce) {{ html {{ scroll-behavior: auto; }} }}
+
 /* ── Footer ── */
 footer {{ text-align: center; color: var(--clr-muted); font-size: .78rem;
   padding: 1.5rem; border-top: 1px solid var(--clr-border); margin-top: 1rem; }}
@@ -184,8 +201,9 @@ footer {{ text-align: center; color: var(--clr-muted); font-size: .78rem;
 <body>
 <header>
   <button id="nav-toggle"
-    onclick="document.getElementById('sidebar').classList.toggle('hidden')"
-    title="Toggle navigation">&#9776;</button>
+    onclick="document.getElementById('sidebar').classList.toggle('toggled')"
+    aria-controls="sidebar"
+    title="Toggle navigation" aria-label="Toggle navigation">&#9776;</button>
   <h1>&#128203; Guideline Compliance Report</h1>
   <p>&#128193; {project_root} &nbsp;&mdash;&nbsp; &#128197; {generated_at}</p>
 </header>
@@ -193,9 +211,9 @@ footer {{ text-align: center; color: var(--clr-muted); font-size: .78rem;
 <nav id="sidebar">
   <div class="nav-section">
     <div class="nav-section-header">&#128270; Navigation</div>
-    <div class="nav-item" onclick="document.getElementById('audit-overview').scrollIntoView({{behavior:'smooth'}})">
+    <a class="nav-item" href="#audit-overview">
       <span class="nav-label">&#128202; Audit Overview</span>
-    </div>
+    </a>
   </div>
   <div class="nav-section">
     <div class="nav-section-header">&#128218; Guidelines ({total_rules})</div>
@@ -402,11 +420,10 @@ class HtmlReporter:
                     cls = "ok"
                     count_html = '<span class="nav-count">&#10003;</span>'
             items.append(
-                f'<div class="nav-item {cls}" '
-                f"onclick=\"document.getElementById('{lid}').scrollIntoView({{behavior:'smooth'}})\">"
+                f'<a class="nav-item {cls}" href="#{lid}">'
                 f'<span class="nav-label">&#128295; {_escape_html(lname)}</span>'
                 f"{count_html}"
-                f"</div>"
+                f"</a>"
             )
         inner = "\n".join(items)
         return (
@@ -532,11 +549,10 @@ class HtmlReporter:
             fname = fpath.split("/")[-1]
             file_id = f"file-{idx}-{i}"
             sub_items.append(
-                f'<div class="nav-item" style="padding-left:1.75rem;font-size:.73rem" '
-                f"onclick=\"document.getElementById('{file_id}').scrollIntoView({{behavior:'smooth'}})\">"
+                f'<a class="nav-item" style="padding-left:1.75rem;font-size:.73rem" href="#{file_id}">'
                 f'<span class="nav-label" title="{_escape_html(fpath)}">&#128196; {_escape_html(fname)}</span>'
                 f'<span class="nav-count">{cnt}</span>'
-                f"</div>"
+                f"</a>"
             )
         if len(files_seen) > _NAV_MAX_FILES:
             sub_items.append(
@@ -561,11 +577,10 @@ class HtmlReporter:
             cls, count_html = self._nav_item_cls_and_count(n_err, n_warn)
 
             items.append(
-                f'<div class="nav-item {cls}" data-target="{section_id}" '
-                f"onclick=\"document.getElementById('{section_id}').scrollIntoView({{behavior:'smooth'}})\">"
+                f'<a class="nav-item {cls}" data-target="{section_id}" href="#{section_id}">'
                 f'<span class="nav-label" title="{_escape_html(title)}">{_escape_html(title)}</span>'
                 f"{count_html}"
-                f"</div>"
+                f"</a>"
             )
 
             if r.violations:
@@ -578,11 +593,10 @@ class HtmlReporter:
             linter_cls = "err" if total_linter_errors else "ok"
             items.append('<div class="nav-section-header" style="margin-top:.5rem">&#128270; Linters</div>')
             items.append(
-                f'<div class="nav-item {linter_cls}" data-target="linter-section" '
-                f"onclick=\"document.getElementById('linter-section').scrollIntoView({{behavior:'smooth'}})\">"
+                f'<a class="nav-item {linter_cls}" data-target="linter-section" href="#linter-section">'
                 f'<span class="nav-label">&#128200; Linter results</span>'
                 f'<span class="nav-count">{total_linter_errors} err</span>'
-                f"</div>"
+                f"</a>"
             )
 
         return "\n".join(items)
