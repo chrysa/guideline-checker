@@ -189,6 +189,12 @@ This project is indexed by GitNexus as **guideline-checker** (286 symbols, 465 r
 
 Follow the /skills skill.
 
+## Documentation map
+
+- `SECURITY.md` — secret review + owner triage items.
+- Authoritative sources remain: `README.md` (usage), `DECISIONS.md` (ADRs),
+  `CONTRIBUTING.md`, `CHANGELOG.md` (auto-generated via git cliff).
+
 <!-- chrysa:standards:start · managed by distribute-standards.sh · DO NOT EDIT -->
 # chrysa — Transverse Standards (core)
 
