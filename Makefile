@@ -4,7 +4,8 @@
 # ─── Variables ────────────────────────────────────────────────────────────────
 PROJECT_NAME ?= guideline-checker
 PYTHON       ?= python3
-PIP          ?= pip
+UV           ?= uv
+RUN          ?= $(UV) run --locked --no-sync
 PACKAGE_DIR   = guideline_checker
 
 # ─── Artifact isolation — tool caches out of the repo tree ────────────────────
@@ -34,30 +35,28 @@ help: ## Display this help message
 # ─── Installation ────────────────────────────────────────────────────────────
 
 install: ## Install package dependencies
-	@$(PIP) install -e "."
+	@$(UV) sync --locked
 
 install-dev: ## Install package + dev dependencies
-	@$(PIP) install -e ".[dev]"
-	@$(PIP) install ruff mypy pytest pytest-cov
+	@$(UV) sync --locked --extra dev
 
 install-pre-commit: ## Install and configure git pre-commit hooks
-	@$(PIP) install --quiet pre-commit
-	@pre-commit install
-	@pre-commit autoupdate --bleeding-edge
+	@$(UV) tool run pre-commit install
+	@$(UV) tool run pre-commit autoupdate --bleeding-edge
 
 # ─── Quality ─────────────────────────────────────────────────────────────────
 
 lint: ## Run ruff linting
-	@ruff check $(PACKAGE_DIR)
+	@$(RUN) ruff check $(PACKAGE_DIR)
 
 format: ## Run ruff formatter
-	@ruff format $(PACKAGE_DIR)
+	@$(RUN) ruff format $(PACKAGE_DIR)
 
 format-check: ## Check ruff formatting (no changes)
-	@ruff format --check $(PACKAGE_DIR)
+	@$(RUN) ruff format --check $(PACKAGE_DIR)
 
 typecheck: ## Run mypy type checking
-	@mypy $(PACKAGE_DIR)
+	@$(RUN) mypy $(PACKAGE_DIR)
 
 pre-commit: ## Run pre-commit on all files
 	@pre-commit run --all-files
@@ -65,17 +64,17 @@ pre-commit: ## Run pre-commit on all files
 # ─── Tests ────────────────────────────────────────────────────────────────────
 
 test: ## Run tests
-	@$(PYTHON) -m pytest tests -v
+	@$(RUN) python -m pytest tests -v
 
 test-cov: ## Run tests with coverage report
-	@$(PYTHON) -m pytest tests -v --cov=$(PACKAGE_DIR) --cov-report=xml --cov-report=term-missing --cov-fail-under=85
+	@$(RUN) python -m pytest tests -v --cov=$(PACKAGE_DIR) --cov-report=xml --cov-report=term-missing --cov-fail-under=85
 
 # The E2E suite starts its own server, so no port needs to be up first.
 # PYTEST_DISABLE_PLUGIN_AUTOLOAD keeps the run hermetic: E2E must execute on the
 # host to drive a browser, and any pytest plugin installed there — including a
 # broken one — would otherwise load and kill collection. The plugins the suite
 # actually needs are named explicitly.
-E2E_PYTEST = PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(PYTHON) -m pytest tests/e2e/ -v \
+E2E_PYTEST = PYTEST_DISABLE_PLUGIN_AUTOLOAD=1 $(RUN) python -m pytest tests/e2e/ -v \
 	--browser chromium -p pytest_playwright.pytest_playwright -p pytest_cov --no-cov
 
 e2e: ## Run Playwright E2E tests (starts its own server)
@@ -85,8 +84,8 @@ e2e-headed: ## Run E2E tests in headed (visible) browser
 	@$(E2E_PYTEST) --headed
 
 install-e2e: ## Install E2E dependencies (playwright + browsers)
-	@$(PIP) install -e ".[e2e]"
-	@playwright install chromium --with-deps
+	@$(UV) sync --locked --extra e2e
+	@$(RUN) playwright install chromium --with-deps
 # ─── Docker ───────────────────────────────────────────────────────────────────
 
 docker-build: ## Build all Docker stages
@@ -134,7 +133,7 @@ docker-clean: ## Remove Docker images and containers for this project
 	@docker compose down --rmi local --volumes --remove-orphans
 
 web-local: ## Run the web dashboard natively (no Docker, port 8080)
-	@$(PYTHON) -m guideline_checker.cli web
+	@$(RUN) python -m guideline_checker.cli web
 
 web-up: ## Start the web dashboard (containerised, port 8080)
 	@docker compose up -d frontend
@@ -183,10 +182,10 @@ clean: ## Clean build artifacts
 # ── Quality Gates ──────────────────────────────────────────────────────────────
 
 quality-gate-baseline: ## Record baseline metrics for regression detection
-	@python3 scripts/quality_gate.py baseline
+	@$(RUN) python scripts/quality_gate.py baseline
 
 quality-gate-verify: ## Verify no regression since baseline
-	@python3 scripts/quality_gate.py verify
+	@$(RUN) python scripts/quality_gate.py verify
 
 # ─── Release ─────────────────────────────────────────────────────────────────
 
@@ -202,4 +201,7 @@ build: ## Build the Docker images (alias → docker-build)
 	@$(MAKE) docker-build
 
 # ─── CI gate ─────────────────────────────────────
-ci: lint format-check typecheck docker-test ## Run the full local gate (lint + format + typecheck + tests)
+lock-check: ## Check uv.lock is up to date with pyproject.toml
+	@$(UV) lock --check
+
+ci: lock-check lint format-check typecheck docker-test ## Run the full local gate (lint + format + typecheck + tests)

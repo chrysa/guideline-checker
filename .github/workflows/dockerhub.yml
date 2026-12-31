@@ -1,15 +1,15 @@
 ---
 # Publish the public CLI image to Docker Hub when a GitHub release is published.
 #
-# Public channel for external users (DEC-V3-010): docker.io/chrysa/guideline-checker,
+# Public channel for external users (DEC-V3-010): docker.io/chrys4/guideline-checker,
 # built from the Dockerfile `production` stage (non-root, ENTRYPOINT guideline-checker).
 # The internal channel is unchanged: deploy.yml still pushes the `web` image to the
 # private GHCR registry and updates gitops.
 #
 # Owner prerequisites (once), in the repository settings:
-#   - variable DOCKERHUB_USERNAME (the Docker Hub account owning `chrysa/`);
+#   - variable DOCKERHUB_USERNAME (the Docker Hub account owning `chrys4/`);
 #   - secret DOCKERHUB_TOKEN (Docker Hub access token, Read & Write, scoped to
-#     the chrysa/guideline-checker repository).
+#     the chrys4/guideline-checker repository).
 #
 # Only clean SemVer tags (vX.Y.Z) are published, so a GitVersion
 # pseudo-prerelease tag (v1.31.0-14) never moves `latest`.
@@ -28,7 +28,7 @@ concurrency:
     cancel-in-progress: false
 
 env:
-    IMAGE: docker.io/chrysa/guideline-checker
+    IMAGE: docker.io/chrys4/guideline-checker
 
 jobs:
     publish:
@@ -62,7 +62,7 @@ jobs:
 
             - name: Log in to Docker Hub
               if: steps.version.outputs.publish == 'true'
-              uses: docker/login-action@81c6f93d4bc991e510b342a00b419b3bb4efc5c6 # v4.7.0
+              uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
                   registry: docker.io
                   username: ${{ vars.DOCKERHUB_USERNAME }}
